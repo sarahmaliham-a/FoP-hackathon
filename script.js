@@ -28,19 +28,18 @@ o:[["🗺️","Map","The Assembly Point is in an open area, away from the buildi
 a:["Stand in a group outside the exit doors to catch your breath and check your phone.","Run back inside to grab your laptop and bag from the lab.","Walk straight across the access lane used by emergency vehicles.","Keep walking clear of the building all the way to the official Assembly Point and keep emergency lanes open."],c:3,
 w:"Crowds at the doors block people still exiting, and the lanes must stay open for responders. Never re-enter. Go to the Assembly Point."}];
 
-/* ===== BACKEND HOOKS (Person 3: replace bodies with fetch() calls) ===== */
-const AI=[[/water/,"No. Water can conduct electricity and create a serious risk of electric shock. Keep away, raise the alarm and evacuate."],
-[/extinguisher|spread|pass/,"No. Stop attempting to fight a spreading fire and evacuate immediately using a safe route."],[/lift|elevator/,"Lifts may become unsafe during a fire emergency. Follow the designated emergency staircase or evacuation route."],
-[/missing|friend/,"Do not re-enter the building. Inform emergency personnel at the assembly point."],[/detector|sprinkler/,"A smoke detector only raises the alarm. It does not spray water."],
-[/hint|help|stuck|why/,"Pick the action that protects people first and keeps you moving towards a safe exit."]];
+/* ===== BACKEND CONNECTION (Java HTTP server on port 8000) ===== */
+const API_URL="http://localhost:8000";
+const getDeviceId=()=>{let d=localStorage.getItem("deviceId");
+ if(!d){d=(crypto.randomUUID?crypto.randomUUID():"dev-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+  localStorage.setItem("deviceId",d)}return d};
+const post=async(path,body)=>{const r=await fetch(API_URL+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
 const API={
- async register(name){return{playerId:Date.now()}},              // TODO: POST /register {name}
- async logAnswer(r){},                                           // TODO: POST /answer {challenge,choice,correct,tries}
- async askHelper(q,ctx){const m=AI.find(a=>a[0].test(q.toLowerCase()));  // TODO: POST /helper {question,context}
-  return m?m[1]:"I can help with fire safety. Try asking about extinguishers, lifts, smoke or assembly points."},
- async saveCompletion(rec){const t=["FSKTM: THE LAST EXIT - COMPLETION RECORD","Player: "+rec.name,"Result: SURVIVED","Time: "+rec.time,"Wrong answers: "+rec.wrong,
-  ...rec.log.map((r,k)=>"Decision "+(k+1)+" ("+r.t+"): "+r.tries+" tries")].join("\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="fsktm-"+rec.name.replace(/\W+/g,"_")+".txt";a.click()} // TODO: also POST to server
+ async register(name){return post("/register",{deviceId:getDeviceId(),name:name})},
+ async logAnswer(choice){return post("/answer",{deviceId:getDeviceId(),name:S.name,choice:choice})},
+ async askHelper(q){const r=await post("/helper",{question:q,context:""});return r.reply},
+ async saveCompletion(rec){const r=await post("/save",{deviceId:getDeviceId(),name:rec.name,time:rec.time});return r}
 };
 const safe=async(f,...a)=>{try{return await f(...a)}catch(e){console.warn(e)}};
 
@@ -59,22 +58,31 @@ function load(){const c=C[S.i];S.tries=0;
  if(c.l!==S.loc&&S.loc>=0){$("walk").textContent="Heading to "+c.loc+"…";$("walk").classList.add("on");
   setTimeout(()=>{$("walk").classList.remove("on");enter();$("scene").classList.remove("move");void $("scene").offsetWidth;$("scene").classList.add("move")},1000)}else enter();
  S.loc=c.l}
-function pick(k,b){const c=C[S.i];S.tries++;const ok=k===c.c;safe(API.logAnswer,{challenge:S.i+1,choice:k,correct:ok,tries:S.tries});
- if(ok){b.classList.add("right");$("opts").querySelectorAll("button").forEach(x=>x.disabled=true);
-  S.log.push({t:c.t,tries:S.tries});$("fb").className="note good";$("fb").textContent="Safe choice. "+c.w;$("next").hidden=false;$("next").textContent=S.i<4?"Continue":"Reach the assembly point";return}
- b.classList.add("bad");b.disabled=true;$("fb").className="note";$("fb").textContent="That is unsafe. "+c.w+" Try again.";
- const h=document.createElement("button");h.className="btn alt";h.style.cssText="display:block;margin-top:.6rem";h.textContent="Ask the Helper";h.onclick=()=>{$("chat").classList.add("on");ask("Why is that unsafe? ("+c.t+")")};$("fb").append(h)}
+function pick(k,b){const c=C[S.i];S.tries++;safe(API.logAnswer,k).then(r=>{
+  if(!r){$("fb").className="note";$("fb").textContent="Backend not reachable — is the Java server running?";return}
+  const ok=r.correct,fb=r.ok?r.feedback:c.w;
+  if(ok){b.classList.add("right");$("opts").querySelectorAll("button").forEach(x=>x.disabled=true);
+   S.log.push({t:c.t,tries:S.tries});$("fb").className="note good";$("fb").textContent="Safe choice. "+c.w;$("next").hidden=false;$("next").textContent=S.i<4?"Continue":"Reach the assembly point";return}
+  b.classList.add("bad");b.disabled=true;$("fb").className="note";$("fb").textContent="That is unsafe. "+fb+" Try again.";
+  const h=document.createElement("button");h.className="btn alt";h.style.cssText="display:block;margin-top:.6rem";h.textContent="Ask the Helper";h.onclick=()=>{$("chat").classList.add("on");ask("Why is that unsafe? ("+c.t+")")};$("fb").append(h)})}
 $("next").onclick=()=>{if(++S.i<5)load();else finish()};
-function finish(){const m=Math.round((Date.now()-S.t0)/1000),time=Math.floor(m/60)+"m "+m%60+"s",wrong=S.log.reduce((s,r)=>s+r.tries-1,0);
+async function finish(){const m=Math.round((Date.now()-S.t0)/1000),time=Math.floor(m/60)+"m "+m%60+"s",wrong=S.log.reduce((s,r)=>s+r.tries-1,0);
  S.rec={name:S.name,time,wrong,log:S.log};$("who").textContent=S.name+" · "+time+" · "+wrong+" wrong "+(wrong==1?"answer":"answers");
  $("msg").textContent="Your decisions show you understand basic fire emergency preparedness. Staying calm, identifying hazards and following evacuation procedures are essential.";
- $("rows").innerHTML=S.log.map((r,k)=>"<tr><td>"+(k+1)+". "+r.t+"</td><td>"+r.tries+"</td></tr>").join("");show("end");safe(API.saveCompletion,S.rec)}
-$("go").onclick=async()=>{const n=$("nm").value.trim();if(!n){$("nm").focus();$("nm").placeholder="Please enter your name";return}S=fresh();S.name=n;const r=await safe(API.register,n);S.id=r&&r.playerId;show("intro")};
+ $("rows").innerHTML=S.log.map((r,k)=>"<tr><td>"+(k+1)+". "+r.t+"</td><td>"+r.tries+"</td></tr>").join("");
+ show("end");
+ const r=await safe(API.saveCompletion,S.rec);
+ if(r&&r.ok)$("msg").textContent+=" Your record has been saved online.";
+ else $("msg").textContent+=" (Online save failed.)"}
+$("go").onclick=async()=>{const n=$("nm").value.trim();if(!n){$("nm").focus();$("nm").placeholder="Please enter your name";return}S=fresh();S.name=n;
+ const r=await safe(API.register,n);
+ if(r&&!r.ok){$("nm").value="";$("nm").focus();$("nm").placeholder=r.error||"Invalid name";return}
+ if(r&&r.resumed){S.i=r.currentIndex;S.tries=r.tries}
+ show("intro")};
 $("nm").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
-$("begin").onclick=()=>{S.i=0;S.log=[];S.loc=-1;S.t0=Date.now();load();show("play")};
-$("save").onclick=()=>safe(API.saveCompletion,S.rec);
-$("again").onclick=()=>{$("exit").disabled=false;show("start")};$("exit").onclick=()=>{$("msg").textContent="Thanks for playing, "+S.name+". Stay safe.";$("exit").disabled=true};
+$("begin").onclick=()=>{S.log=[];S.loc=-1;S.t0=Date.now();if(S.i===0)S.tries=0;load();show("play")};
+$("again").onclick=()=>{show("start")};
 $("aib").onclick=()=>{const o=$("chat").classList.toggle("on");$("aib").setAttribute("aria-expanded",o)};
 async function ask(q){const L=$("log");L.insertAdjacentHTML("beforeend","<p class='me'></p>");L.lastChild.textContent=q;L.insertAdjacentHTML("beforeend","<p></p>");
- L.lastChild.textContent=await safe(API.askHelper,q,S.i<5?C[S.i].t:"")||"Helper unavailable. Follow the safe-exit rule: protect people, then leave.";L.scrollTop=L.scrollHeight}
+ L.lastChild.textContent=await safe(API.askHelper,q)||"Helper unavailable. Follow the safe-exit rule: protect people, then leave.";L.scrollTop=L.scrollHeight}
 $("cf").onsubmit=e=>{e.preventDefault();const q=$("ci").value.trim();if(q){$("ci").value="";ask(q)}};

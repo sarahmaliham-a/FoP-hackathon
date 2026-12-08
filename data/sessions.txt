@@ -1,0 +1,7 @@
+SESS|cors2|CorsTest|0|0|false|
+SESS|gui-verify|GuiVerify|0|0|false|
+SESS|browser-sim-12345|BrowserSim|0|0|false|
+SESS|final-check|Final|0|0|false|
+SESS|check|Check|0|0|false|
+SESS|hdr|Hdr|0|0|false|
+SESS|x|x|0|1|false|1:5:false:0

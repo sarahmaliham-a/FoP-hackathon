@@ -1,0 +1,10 @@
+INSPECTABLE|1|🥤|Water tumbler|Water conducts electricity. Never pour it on an electrical fire.|HAZARD|Pouring water on an electrical fire can electrocute you.
+INSPECTABLE|1|🧯|Extinguisher (APAR)|Mounted on the lab wall. Use it only on a small fire, with your exit behind you clear.|SAFE|-
+INSPECTABLE|2|🧯|Extinguisher|The gauge is nearly empty. Small extinguishers run out fast.|HAZARD|Fighting a spreading fire with an empty extinguisher wastes escape time.
+INSPECTABLE|2|💨|Smoke|Smoke rises to the ceiling. Stay low and clear of it.|HAZARD|Smoke is toxic; most fire deaths are caused by inhaling it.
+INSPECTABLE|3|👥|Crowd|People are bunching up and pushing towards the exit.|HAZARD|Falls and crushes start when people push or stop in the flow.
+INSPECTABLE|3|🟩|Exit sign|Follow the green signs along the evacuation route.|SAFE|-
+INSPECTABLE|4|🛗|Lift|Lifts can stall or open onto smoke during a fire.|HAZARD|A lift can lose power and trap you inside during a fire.
+INSPECTABLE|4|🪜|Stairs|The stairs and exit route lead outside.|SAFE|-
+INSPECTABLE|5|🗺️|Map|The Assembly Point is in an open area, away from the building.|SAFE|-
+INSPECTABLE|5|🚒|Access lane|Keep this lane clear for fire engines.|HAZARD|Blocking the access lane delays fire engines and ambulances.
