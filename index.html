@@ -1,5 +1,34 @@
-<head>
-    <body>
-        <h1>Hello, World!</h1>
-    </body>
-</head>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSKTM: The Last Exit</title>
+<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body><main>
+
+<section id="start" class="screen on"><div class="hero"><span class="sign">🏃 EXIT</span>
+<h1 style="margin-top:1rem">FSKTM: The Last Exit</h1><p>An electrical fire starts in the computer lab. Make five safe decisions and reach the assembly point.</p></div>
+<div class="card"><label for="nm"><b>Your name</b></label><input id="nm" maxlength="30" placeholder="Enter your name" autocomplete="off"><button class="btn" id="go">Start simulation</button></div></section>
+
+<section id="intro" class="screen"><h2>Before you begin</h2><div class="card"><ol class="steps">
+<li>You are a student in the computer lab when an electrical fault starts a fire.</li>
+<li>Tap the objects in each scene to inspect them, then choose the safest action.</li>
+<li>There are no points and no lives. A wrong choice shows why it is unsafe, then you try the same question again.</li>
+<li>Ask the Emergency Helper (bottom right) whenever you are unsure.</li></ol><button class="btn" id="begin">Enter the lab</button></div></section>
+
+<section id="play" class="screen"><ol class="route" id="route"></ol>
+<div class="scene" id="scene"><span class="loc" id="loc"></span><div class="glow"></div><div class="smoke"></div><div class="walk" id="walk"></div><span id="objs" style="display:contents"></span></div>
+<div class="note" id="inspect" aria-live="polite"></div>
+<div class="card"><span class="sign" id="chn"></span><h3 id="ttl" style="margin-top:.8rem"></h3><p id="sc"></p>
+<div id="opts"></div><div class="note" id="fb" aria-live="polite"></div><button class="btn" id="next" hidden>Continue</button></div></section>
+
+<section id="end" class="screen"><div class="card"><span class="stamp">Survived</span><h2>Evacuation completed!</h2>
+<p class="meta" id="who"></p><p id="msg"></p>
+<table><thead><tr><th>Decision</th><th>Tries</th></tr></thead><tbody id="rows"></tbody></table>
+<button class="btn" id="save">Save record (.txt)</button> <button class="btn alt" id="again">Play again</button> <button class="btn alt" id="exit">Exit</button></div></section>
+</main>
+
+<button class="btn fab" id="aib" aria-expanded="false">🤖 Emergency Helper</button>
+<div class="chat" id="chat" role="dialog" aria-label="AI Emergency Helper"><div class="log" id="log"><p>Hi, I’m your Emergency Helper. Ask me anything about fire safety.</p></div>
+<form id="cf"><input id="ci" placeholder="Ask a question…" autocomplete="off"><button class="btn">Send</button></form></div>
+
+<script src="script.js"></script></body></html>
