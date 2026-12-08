@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Entry point. Starts an HTTP server on port 8000 exposing the four/five API
@@ -21,7 +23,17 @@ import java.nio.charset.StandardCharsets;
 public class GameApp {
 
     private static final int PORT = 8000;
-    private static final String DATA_DIR = "data";
+    /** Data files live in the repo root's data/ folder, regardless of the
+     *  working directory the server is launched from. */
+    private static final String DATA_DIR = resolveDataDir();
+
+    private static String resolveDataDir() {
+        Path local = Path.of("data", "challenges.txt");
+        if (Files.exists(local)) {
+            return "data";
+        }
+        return Path.of("..", "data").toString();
+    }
 
     private ChallengeLibrary library;
     private SessionManager sessionMgr;

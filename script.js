@@ -43,11 +43,20 @@ const API={
 };
 const safe=async(f,...a)=>{try{return await f(...a)}catch(e){console.warn(e)}};
 
+/* ===== FADE-TO-DARK TRANSITION ===== */
+const fadeTo=(text,then)=>{const F=$("fade");
+ F.innerHTML="<div class='fade-text'>"+text+"</div>";F.classList.add("on");
+ setTimeout(()=>F.querySelector(".fade-text").classList.add("on"),700);
+ setTimeout(()=>{then();F.querySelector(".fade-text").classList.remove("on");F.classList.remove("on")},2000)};
+
 /* ===== GAMEPLAY STATE ===== */
 const $=i=>document.getElementById(i);let S;
 const fresh=()=>({name:S?S.name:"",id:null,i:0,tries:0,log:[],t0:0,loc:-1});
 S=fresh();
-const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)};
+const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+ const hideHelper=id==="intro";
+ $("helper").style.display=hideHelper?"none":""; // no helper on "Before you begin"
+ if(id!=="play")$("chat").classList.remove("on");scrollTo(0,0)};
 function route(l){$("route").innerHTML=LOCS.map((n,k)=>"<li class='"+(k<l?"done":k==l?"on":"")+"'>"+n+"</li>").join("")}
 function load(){const c=C[S.i];S.tries=0;
  const enter=()=>{$("chn").textContent="Decision "+(S.i+1)+" of 5";$("loc").textContent=c.loc;route(c.l);
@@ -78,11 +87,20 @@ $("go").onclick=async()=>{const n=$("nm").value.trim();if(!n){$("nm").focus();$(
  const r=await safe(API.register,n);
  if(r&&!r.ok){$("nm").value="";$("nm").focus();$("nm").placeholder=r.error||"Invalid name";return}
  if(r&&r.resumed){S.i=r.currentIndex;S.tries=r.tries}
- show("intro")};
+ fadeTo("Before you begin… listen carefully, "+n+".",()=>show("intro"))};
 $("nm").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
-$("begin").onclick=()=>{S.log=[];S.loc=-1;S.t0=Date.now();if(S.i===0)S.tries=0;load();show("play")};
+$("begin").onclick=()=>{S.log=[];S.loc=-1;S.t0=Date.now();if(S.i===0)S.tries=0;fadeTo("Entering the lab…",()=>{load();show("play")})};
 $("again").onclick=()=>{show("start")};
-$("aib").onclick=()=>{const o=$("chat").classList.toggle("on");$("aib").setAttribute("aria-expanded",o)};
 async function ask(q){const L=$("log");L.insertAdjacentHTML("beforeend","<p class='me'></p>");L.lastChild.textContent=q;L.insertAdjacentHTML("beforeend","<p></p>");
  L.lastChild.textContent=await safe(API.askHelper,q)||"Helper unavailable. Follow the safe-exit rule: protect people, then leave.";L.scrollTop=L.scrollHeight}
 $("cf").onsubmit=e=>{e.preventDefault();const q=$("ci").value.trim();if(q){$("ci").value="";ask(q)}};
+
+/* ===== ROBOT HELPER INTERACTION (bound after DOM ids exist) ===== */
+const HELPER_LINES=["Hi! I am your emergency helper 🤖","Feeling lost? Tap me and ask anything!","Remember: people first, stuff later!","Stay low, stay calm, follow the green signs!"];
+const robotGreet=()=>{const B=$("bubble");
+ B.textContent=HELPER_LINES[Math.floor(Math.random()*HELPER_LINES.length)];
+ B.classList.add("on");clearTimeout(robotGreet.t);
+ robotGreet.t=setTimeout(()=>B.classList.remove("on"),2600)};
+$("helper").addEventListener("mouseenter",robotGreet);
+$("helper").addEventListener("click",()=>{robotGreet();$("chat").classList.toggle("on");
+ $("aib").setAttribute("aria-expanded",$("chat").classList.contains("on"))});

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FSKTM: The Last Exit</title>
-<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body><main>
 
 <section id="start" class="screen on"><div class="hero"><span class="sign">🏃 EXIT</span>
@@ -13,7 +13,7 @@
 <li>You are a student in the computer lab when an electrical fault starts a fire.</li>
 <li>Tap the objects in each scene to inspect them, then choose the safest action.</li>
 <li>There are no points and no lives. A wrong choice shows why it is unsafe, then you try the same question again.</li>
-<li>Ask the Emergency Helper (bottom right) whenever you are unsure.</li></ol><button class="btn" id="begin">Enter the lab</button></div></section>
+<li>If you are ever unsure, ask your little helper floating nearby.</li></ol><button class="btn" id="begin">Enter the lab</button></div></section>
 
 <section id="play" class="screen"><ol class="route" id="route"></ol>
 <div class="scene" id="scene"><span class="loc" id="loc"></span><div class="glow"></div><div class="smoke"></div><div class="walk" id="walk"></div><span id="objs" style="display:contents"></span></div>
@@ -27,8 +27,16 @@
 <button class="btn" id="again">Play again</button></div></section>
 </main>
 
-<button class="btn fab" id="aib" aria-expanded="false">🤖 Emergency Helper</button>
-<div class="chat" id="chat" role="dialog" aria-label="AI Emergency Helper"><div class="log" id="log"><p>Hi, I’m your Emergency Helper. Ask me anything about fire safety.</p></div>
+<!-- Floating robot Emergency Helper -->
+<div id="helper" class="helper">
+  <img src="assets/robot.png" alt="Emergency Helper robot" id="robotImg">
+  <div class="bubble" id="bubble">Hi, I'm ur Emergency Helper! 🤖</div>
+</div>
+
+<div class="chat" id="chat" role="dialog" aria-label="AI Emergency Helper"><div class="log" id="log"><p>Hi, I'm your Emergency Helper. Ask me anything about fire safety.</p></div>
 <form id="cf"><input id="ci" placeholder="Ask a question…" autocomplete="off"><button class="btn">Send</button></form></div>
+
+<!-- Fade-to-dark transition overlay -->
+<div id="fade"></div>
 
 <script src="script.js"></script></body></html>
