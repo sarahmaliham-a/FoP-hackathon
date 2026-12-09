@@ -17,17 +17,21 @@
 <section id="play" class="screen"><ol class="route" id="route"></ol>
 <div class="scene" id="scene"><span class="loc" id="loc"></span><div class="glow"></div><div class="smoke"></div><div class="walk" id="walk"></div><span id="objs" style="display:contents"></span>
  <div class="room" id="room" hidden>
-   <img class="room-bg" src="assets/decision1.png" alt="FSKTM computer lab">
+   <img class="room-bg" id="roomBg" src="assets/decision1.png" alt="Scene">
    <div class="vignette" id="vignette"></div>
    <div class="fire" id="fire" hidden>🔥<span class="fire-sm">🔥</span><span class="fire-sm2">🔥</span></div>
    <div class="subtitle" id="subtitle" hidden></div>
-   <button class="hotspot door" data-info="The emergency exit. Before using any extinguisher, make sure this exit path behind you is clear." data-label="Exit door"><small>Exit door</small></button>
-   <button class="hotspot mading" data-info="Evacuation procedure — stay calm, leave belongings, follow the green exit signs, keep low under smoke, gather at the Assembly Point." data-label="Notice board"><small>Notice board</small></button>
-   <button class="hotspot apar" data-info="Extinguisher (APAR) mounted on the wall. Use it only on a small fire, with your exit path behind you clear." data-label="Fire extinguisher (APAR)"><small>APAR</small></button>
-   <button class="hotspot tumbler" data-info="Water conducts electricity. Never pour it on an electrical fire." data-label="Water tumbler"><small>Tumbler</small></button>
-   <button class="hotspot laptop" data-info="Your belongings can be replaced. Never waste time packing them during a fire." data-label="Laptop"><small>Laptop</small></button>
-   <button class="hotspot bag" data-info="Your belongings can be replaced. Never waste time packing them during a fire." data-label="Bag"><small>Bag</small></button>
-   <button class="hotspot phone" data-info="Recording a video wastes escape time. Warn people directly instead of posting it." data-label="Phone"><small>Phone</small></button>
+   <button class="hotspot door" data-d="0" data-info="The emergency exit. Before using any extinguisher, make sure this exit path behind you is clear." data-label="Exit door"><small>Exit door</small></button>
+   <button class="hotspot mading" data-d="0" data-info="Evacuation procedure — stay calm, leave belongings, follow the green exit signs, keep low under smoke, gather at the Assembly Point." data-label="Notice board"><small>Notice board</small></button>
+   <button class="hotspot apar" data-d="0" data-info="Extinguisher (APAR) mounted on the wall. Use it only on a small fire, with your exit path behind you clear." data-label="Fire extinguisher (APAR)"><small>APAR</small></button>
+   <button class="hotspot tumbler" data-d="0" data-info="Water conducts electricity. Never pour it on an electrical fire." data-label="Water tumbler"><small>Tumbler</small></button>
+   <button class="hotspot laptop" data-d="0" data-info="Your belongings can be replaced. Never waste time packing them during a fire." data-label="Laptop"><small>Laptop</small></button>
+   <button class="hotspot bag" data-d="0" data-info="Your belongings can be replaced. Never waste time packing them during a fire." data-label="Bag"><small>Bag</small></button>
+   <button class="hotspot phone" data-d="0" data-info="Recording a video wastes escape time. Warn people directly instead of posting it." data-label="Phone"><small>Phone</small></button>
+   <button class="hotspot lift" data-d="3" data-info="Lifts can stall mid-trip or open onto smoke-filled floors during a fire. Always take the stairs instead." data-label="Lift"><small>Lift</small></button>
+   <button class="hotspot stairs" data-d="3" data-info="The emergency stairs — the safe way down. Stay orderly and keep low if smoke builds up." data-label="Stairs"><small>Stairs</small></button>
+   <button class="hotspot toilet" data-d="3" data-info="Hiding in a toilet or any room delays your escape. Never hide during a fire." data-label="Toilet"><small>Toilet</small></button>
+   <button class="hotspot seats" data-d="3" data-info="Sitting down or waiting wastes escape time. Keep moving towards the exit." data-label="Waiting seats"><small>Seats</small></button>
  </div></div>
 <div class="note" id="inspect" aria-live="polite"></div>
 <div class="card"><span class="sign" id="chn"></span><h3 id="ttl" style="margin-top:.8rem"></h3><p id="sc"></p>

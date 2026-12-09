@@ -29,7 +29,8 @@ a:["Stand in a group outside the exit doors to catch your breath and check your 
 w:"Crowds at the doors block people still exiting, and the lanes must stay open for responders. Never re-enter. Go to the Assembly Point."}];
 
 /* ===== BACKEND CONNECTION (Java HTTP server on port 8000) ===== */
-const API_URL="http://localhost:8000";
+// Bisa dioverride: ?api=https://xxx.ngrok-free.app di URL, atau localStorage.setItem("apiUrl",...)
+const API_URL=(new URLSearchParams(location.search).get("api")||localStorage.getItem("apiUrl")||"http://localhost:8000").replace(/\/$/,"");
 const getDeviceId=()=>{let d=localStorage.getItem("deviceId");
  if(!d){d=(crypto.randomUUID?crypto.randomUUID():"dev-"+Date.now()+"-"+Math.random().toString(36).slice(2));
   localStorage.setItem("deviceId",d)}return d};
@@ -58,14 +59,17 @@ const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.togg
  const hideHelper=id==="intro";
  $("helper").style.display=hideHelper?"none":""; // no helper on "Before you begin"
  if(id!=="play")$("chat").classList.remove("on");scrollTo(0,0)};
-/* ===== ROOM SCENE (Decision 1) ===== */
+/* ===== ROOM SCENE (Decision 1 & 4) ===== */
 let roomTimers=[];
+const ROOM_BG={0:"assets/decision1.png",3:"assets/decision4.png"};
 function setupRoom(c){
  roomTimers.forEach(clearTimeout);roomTimers=[];
  const R=$("room");
- if(S.i!==0){R.hidden=true;$("vignette").classList.remove("on");$("fire").hidden=true;$("subtitle").hidden=true;
+ if(S.i!==0&&S.i!==3){R.hidden=true;$("vignette").classList.remove("on");$("fire").hidden=true;$("subtitle").hidden=true;
   $("scene").hidden=true;$("inspect").hidden=true;return}
  R.hidden=false;$("scene").hidden=false;$("inspect").hidden=false;
+ $("roomBg").src=ROOM_BG[S.i];
+ document.querySelectorAll(".hotspot").forEach(h=>h.hidden=h.dataset.d!==String(S.i));
  // items stay interactive via .hotspot handlers below
 }
 function startFireSequence(){
@@ -85,7 +89,9 @@ function load(){const c=C[S.i];S.tries=0;
   $("scene").style.setProperty("--f",c.f);$("scene").style.setProperty("--s",c.s);$("ttl").textContent=c.t;$("sc").textContent=c.sc;
   $("inspect").textContent="";$("fb").textContent="";$("fb").className="note";$("next").hidden=true;
   $("objs").innerHTML="";c.o.forEach(o=>{const b=document.createElement("button");b.className="obj";b.innerHTML=o[0]+"<small>"+o[1]+"</small>";b.onclick=()=>{b.classList.add("seen");$("inspect").textContent=o[1]+": "+o[2]};$("objs").append(b)});
-  $("opts").innerHTML="";c.a.forEach((t,k)=>{const b=document.createElement("button");b.className="opt";b.textContent="ABCD"[k]+". "+t;b.onclick=()=>pick(k,b);$("opts").append(b)})};
+  $("opts").innerHTML="";c.a.forEach((t,k)=>{const b=document.createElement("button");b.className="opt";b.textContent="ABCD"[k]+". "+t;b.onclick=()=>pick(k,b);$("opts").append(b)});
+  // room berada di atas kartu pertanyaan — gulirkan ke atas agar ilustrasinya terlihat dulu
+  if(S.i===0||S.i===3)$("play").scrollIntoView({behavior:"smooth",block:"start"})};
  if(S.i===0){$("scene").hidden=false;$("inspect").hidden=false;startFireSequence()}
  if(c.l!==S.loc&&S.loc>=0){$("walk").textContent="Heading to "+c.loc+"…";$("walk").classList.add("on");
   setTimeout(()=>{$("walk").classList.remove("on");enter();$("scene").classList.remove("move");void $("scene").offsetWidth;$("scene").classList.add("move")},1000)}else enter();
@@ -135,10 +141,18 @@ async function finish(){const m=Math.round((Date.now()-S.t0)/1000),time=Math.flo
 $("go").onclick=async()=>{const n=$("nm").value.trim();if(!n){$("nm").focus();$("nm").placeholder="Please enter your name";return}S=fresh();S.name=n;
  const r=await safe(API.register,n);
  if(r&&!r.ok){$("nm").value="";$("nm").focus();$("nm").placeholder=r.error||"Invalid name";return}
- // selalu mulai dari Decision 1 — jangan resume posisi lama biar pemain gak nyasar
+ // backend menyimpan posisi terakhir: kalau ada run belum selesai, lanjut dari situ
+ S.resume=r&&r.ok?r.currentIndex:0;
+ // log jawaban benar sebelumnya ikut diambil biar report akhir lengkap sebelum+sesudah resume
+ S.pastLog=(r&&r.ok&&r.log||[]).filter(e=>C[e.id-1]);
+ if(S.resume>0&&S.resume<5){$("begin").click();return} // ada run lama: langsung lanjut, skip "Before you begin"
  fadeTo("Before you begin… listen carefully, "+n+".",()=>show("intro"))};
 $("nm").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
-$("begin").onclick=()=>{S.log=[];S.loc=-1;S.t0=Date.now();if(S.i===0)S.tries=0;fadeTo("Entering the lab…",()=>{load();show("play")})};
+$("begin").onclick=()=>{S.loc=-1;S.t0=Date.now();
+ S.i=S.resume>0&&S.resume<5?S.resume:0;S.resume=0;
+ // report harus memuat decision sebelum resume juga: id 1..S.i diambil dari pastLog, sisanya dikosongkan lalu diisi saat dimainkan
+ S.log=S.i>0?C.slice(0,S.i).map((c,k)=>({t:c.t,tries:(S.pastLog&&S.pastLog[k])?S.pastLog[k].tries+1:1})):[];
+ fadeTo(S.i>0?"Resuming from Decision "+(S.i+1)+"…":"Entering the lab…",()=>{load();show("play")})};
 $("again").onclick=()=>{show("start")};
 async function ask(q){const L=$("log");L.insertAdjacentHTML("beforeend","<p class='me'></p>");L.lastChild.textContent=q;L.insertAdjacentHTML("beforeend","<p></p>");
  L.lastChild.textContent=await safe(API.askHelper,q)||"Helper unavailable right now. Golden rule: stay calm, never pour water on an electrical fire, take the stairs, never re-enter, and gather at the Assembly Point.";L.scrollTop=L.scrollHeight}

@@ -88,10 +88,30 @@ public class AIHelper {
         if (!apiKey.isEmpty() && !apiUrl.isEmpty()) {
             String reply = askModel(question, context);
             if (reply != null) {
-                return reply;
+                return sanitize(reply);
             }
         }
         return ruleAnswer(question);
+    }
+
+    /** Strips Markdown asterisks and repeats so replies stay plain, single-language text. */
+    private String sanitize(String reply) {
+        String clean = reply.replace("*", "").replace("•", "").trim();
+        clean = clean.replaceAll("(?m)^#+\\s*", "");          // leading markdown headings
+        clean = clean.replaceAll("\\s*\n\\s*", " ");          // collapse to one paragraph
+        clean = clean.replaceAll("\\s{2,}", " ");
+        return cutToMax(clean, 220);
+    }
+
+    /** Keeps replies short: trims at the last sentence end before maxChars. */
+    private String cutToMax(String text, int maxChars) {
+        if (text.length() <= maxChars) {
+            return text;
+        }
+        String cut = text.substring(0, maxChars);
+        int dot = Math.max(cut.lastIndexOf(". "), Math.max(cut.lastIndexOf("! "), cut.lastIndexOf("? ")));
+        int end = (dot > 40) ? dot + 1 : cut.lastIndexOf(' ');
+        return (end > 0 ? cut.substring(0, end) : cut).trim();
     }
 
     private String ruleAnswer(String question) {
@@ -114,7 +134,9 @@ public class AIHelper {
             String system = "You are the Emergency Helper in 'FSKTM: The Last Exit', "
                     + "a fire-evacuation training game set at FSKTM, Universiti Malaya. "
                     + "Answer ONLY fire safety, evacuation and emergency questions, "
-                    + "briefly (2-3 sentences) and in simple English. "
+                    + "very briefly (max 2 short sentences, under 200 characters) and in simple language. "
+                    + "Always reply in the SAME language the user's question uses — Indonesian question gets an Indonesian reply, Tamil question gets a Tamil reply, English question gets an English reply. Reply in exactly one language, never mix languages in one answer. "
+                    + "Do not use Markdown symbols such as asterisks (*) or bullet lists — plain sentences only. "
                     + (context.isEmpty() ? "" : "Current scene: " + context + ". ");
             String body = "{\"model\":\"" + model + "\",\"messages\":["
                     + "{\"role\":\"system\",\"content\":\"" + Json.escape(system) + "\"},"

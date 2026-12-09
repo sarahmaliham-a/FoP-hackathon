@@ -248,7 +248,7 @@ ol.steps li { margin: .65rem 0; }
 /* ===== Floating Robot Emergency Helper ===== */
 .helper {
   position: fixed; right: 1rem; bottom: 1rem; z-index: 6;
-  width: 100px; cursor: pointer; user-select: none;
+  width: 185px; cursor: pointer; user-select: none;
   filter: drop-shadow(0 12px 8px rgba(0, 0, 0, .5)); /* shading / shadow */
   animation: floaty 3.6s ease-in-out infinite;
   transition: transform .2s;
@@ -262,7 +262,7 @@ ol.steps li { margin: .65rem 0; }
 }
 
 .bubble {
-  position: absolute; right: 110%; top: 0;
+  position: absolute; right: 105%; top: 0;
   width: max-content; max-width: 220px;
   background: #fff; color: var(--ink);
   border: 3px solid var(--ink); border-radius: 10px;
@@ -281,15 +281,15 @@ ol.steps li { margin: .65rem 0; }
 }
 
 .chat {
-  display: none; position: fixed; right: 1.2rem; bottom: 9.5rem;
-  width: min(360px, calc(100vw - 2.4rem)); max-height: 55vh; z-index: 5;
+  display: none; position: fixed; right: 1.2rem; bottom: 14.5rem;
+  width: min(320px, calc(100vw - 2.4rem)); max-height: 55vh; z-index: 5;
   flex-direction: column; background: var(--panel);
   border: 3px solid var(--ink); border-radius: 8px;
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.7); overflow: hidden;
+  box-shadow: 8px 8px 0 rgba(0,0,0,0.7); overflow: hidden;
 }
 .chat.on { display: flex; animation: fadeIn .2s ease-out; }
-.log { padding: .9rem; overflow: auto; flex: 1; font-size: .92rem; background: var(--paper); }
-.log p { margin: .45rem 0; padding: .6rem .8rem; background: #e6f0fb; border-radius: 6px; border: 1px solid rgba(0,0,0,0.15); }
+.log { padding: .7rem; overflow: auto; flex: 1; font-size: .85rem; line-height: 1.35; background: var(--paper); }
+.log p { margin: .3rem 0; padding: .45rem .7rem; background: #e6f0fb; border-radius: 6px; border: 1px solid rgba(0,0,0,0.15); }
 .log p.me { background: var(--exit); color: #fff; margin-left: 2.2rem; }
 .chat form { display: flex; gap: .4rem; padding: .65rem; border-top: 3px solid var(--ink); background: var(--panel); }
 .chat input { margin: 0; padding: .6rem .8rem; }
@@ -394,3 +394,8 @@ th { font-family: var(--st); background: #e3d6bc; }
 .laptop  { left: 42.5%; top: 46%; width: 16.5%; height: 28%; }
 .bag     { left: 26.5%; top: 44%; width: 17.5%; height: 26%; }
 .phone   { left: 59%; top: 65%; width: 6.5%; height: 10%; }
+/* Decision 4 — lift lobby hallway */
+.lift    { left: 7%;  top: 22%; width: 16%; height: 60%; }
+.stairs  { left: 76%; top: 40%; width: 24%; height: 50%; }
+.toilet  { left: 58%; top: 30%; width: 7%;  height: 46%; }
+.seats   { left: 46%; top: 57%; width: 12%; height: 18%; }

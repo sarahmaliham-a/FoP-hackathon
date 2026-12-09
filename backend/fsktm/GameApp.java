@@ -79,7 +79,21 @@ public class GameApp {
             GameSession s = sessionMgr.findOrCreate(deviceId, name);
             out.append("{\"ok\":true,\"resumed\":").append(s.getCurrentIndex() > 0)
                .append(",\"currentIndex\":").append(s.getCurrentIndex())
-               .append(",\"tries\":").append(s.getTriesForCurrent()).append('}');
+               .append(",\"tries\":").append(s.getTriesForCurrent())
+               .append(",\"log\":[");
+            AnswerLog[] lg = s.getLog();
+            boolean first = true;
+            for (int i = 0; i < lg.length; i++) {
+                if (lg[i].isCorrect()) {
+                    if (!first) {
+                        out.append(',');
+                    }
+                    first = false;
+                    out.append("{\"id\":").append(lg[i].getChallengeId())
+                       .append(",\"tries\":").append(lg[i].getTries()).append('}');
+                }
+            }
+            out.append("]}");
         } catch (FopException e) {
             replyError(out, e);
         }
