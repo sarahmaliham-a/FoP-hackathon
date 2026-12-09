@@ -7,9 +7,9 @@ sc:"You are in a computer lab at FSKTM when a power outlet short-circuits and sp
 o:[["🥤","Water tumbler","Water conducts electricity. Never pour it on an electrical fire."],["🧯","Extinguisher (APAR)","Mounted on the lab wall. Use it only on a small fire, with your exit behind you clear."]],
 a:["Pour water from your tumbler onto the electrical fire.","Alert nearby students, make sure your exit path behind you is clear, and grab the fire extinguisher on the wall.","Take a video with your phone to tell other people there is a fire.","Pack your bag and laptop first before taking any action."],c:1,
 w:"Water conducts electricity and can shock you. Filming or packing wastes time. Warn others and keep your exit clear."},
-{l:0,loc:"Computer Lab",t:"Extinguisher and retreat",f:.7,s:.55,
+{l:0,loc:"Computer Lab",t:"Extinguisher and retreat",f:0,s:0,
 sc:"You try the PASS technique (Pull, Aim, Squeeze, Sweep), but the spray weakens and runs out. The fire spreads, thick smoke rises and the alarm sounds. How do you respond?",
-o:[["🧯","Extinguisher","The gauge is nearly empty. Small extinguishers run out fast."],["💨","Smoke","Smoke rises to the ceiling. Stay low and clear of it."]],
+o:[],
 a:["Stay in front of the fire, shaking the nearly empty extinguisher.","Stop trying to extinguish the fire, leave your belongings and exit the lab, staying low and clear of the smoke.","Fan the flames or cover them with loose paper and notebooks.","Stand upright beneath the rising smoke to watch where it spreads."],c:1,
 w:"When the extinguisher is empty and the fire spreads, retreat. Paper feeds the fire and smoke is toxic. Belongings can be replaced."},
 {l:1,loc:"Faculty Corridor",t:"Panic crowd",f:.2,s:.4,
@@ -47,7 +47,8 @@ const safe=async(f,...a)=>{try{return await f(...a)}catch(e){console.warn(e)}};
 const fadeTo=(text,then)=>{const F=$("fade");
  F.innerHTML="<div class='fade-text'>"+text+"</div>";F.classList.add("on");
  setTimeout(()=>F.querySelector(".fade-text").classList.add("on"),700);
- setTimeout(()=>{then();F.querySelector(".fade-text").classList.remove("on");F.classList.remove("on")},2000)};
+ setTimeout(()=>F.querySelector(".fade-text").classList.remove("on"),4400); // hold longer so text is readable
+ setTimeout(()=>{then();F.classList.remove("on")},5200)};
 
 /* ===== GAMEPLAY STATE ===== */
 const $=i=>document.getElementById(i);let S;
@@ -57,24 +58,72 @@ const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.togg
  const hideHelper=id==="intro";
  $("helper").style.display=hideHelper?"none":""; // no helper on "Before you begin"
  if(id!=="play")$("chat").classList.remove("on");scrollTo(0,0)};
+/* ===== ROOM SCENE (Decision 1) ===== */
+let roomTimers=[];
+function setupRoom(c){
+ roomTimers.forEach(clearTimeout);roomTimers=[];
+ const R=$("room");
+ if(S.i!==0){R.hidden=true;$("vignette").classList.remove("on");$("fire").hidden=true;$("subtitle").hidden=true;
+  $("scene").hidden=true;$("inspect").hidden=true;return}
+ R.hidden=false;$("scene").hidden=false;$("inspect").hidden=false;
+ // items stay interactive via .hotspot handlers below
+}
+function startFireSequence(){
+ const V=$("vignette"),F=$("fire"),SUB=$("subtitle");
+ roomTimers.push(setTimeout(()=>{V.classList.add("on");F.hidden=false},2000));
+ roomTimers.push(setTimeout(()=>{SUB.textContent="A short circuit sparks a fire! What should I do?";SUB.hidden=false},3000));
+ roomTimers.push(setTimeout(()=>{SUB.hidden=true;V.classList.remove("on")},7500));
+}
+// hotspot inspection
+document.querySelectorAll(".hotspot").forEach(h=>{
+ h.addEventListener("click",()=>{h.classList.add("seen");
+  $("inspect").textContent=h.dataset.label+": "+h.dataset.info})});
 function route(l){$("route").innerHTML=LOCS.map((n,k)=>"<li class='"+(k<l?"done":k==l?"on":"")+"'>"+n+"</li>").join("")}
 function load(){const c=C[S.i];S.tries=0;
  const enter=()=>{$("chn").textContent="Decision "+(S.i+1)+" of 5";$("loc").textContent=c.loc;route(c.l);
+  setupRoom(c);
   $("scene").style.setProperty("--f",c.f);$("scene").style.setProperty("--s",c.s);$("ttl").textContent=c.t;$("sc").textContent=c.sc;
   $("inspect").textContent="";$("fb").textContent="";$("fb").className="note";$("next").hidden=true;
   $("objs").innerHTML="";c.o.forEach(o=>{const b=document.createElement("button");b.className="obj";b.innerHTML=o[0]+"<small>"+o[1]+"</small>";b.onclick=()=>{b.classList.add("seen");$("inspect").textContent=o[1]+": "+o[2]};$("objs").append(b)});
   $("opts").innerHTML="";c.a.forEach((t,k)=>{const b=document.createElement("button");b.className="opt";b.textContent="ABCD"[k]+". "+t;b.onclick=()=>pick(k,b);$("opts").append(b)})};
+ if(S.i===0){$("scene").hidden=false;$("inspect").hidden=false;startFireSequence()}
  if(c.l!==S.loc&&S.loc>=0){$("walk").textContent="Heading to "+c.loc+"…";$("walk").classList.add("on");
   setTimeout(()=>{$("walk").classList.remove("on");enter();$("scene").classList.remove("move");void $("scene").offsetWidth;$("scene").classList.add("move")},1000)}else enter();
  S.loc=c.l}
 function pick(k,b){const c=C[S.i];S.tries++;safe(API.logAnswer,k).then(r=>{
-  if(!r){$("fb").className="note";$("fb").textContent="Backend not reachable — is the Java server running?";return}
+  // Backend down? Fall back to the locally known correct answer so the game stays playable.
+  if(!r){r={correct:k===c.c,feedback:c.w,ok:false};$("fb").className="note";$("fb").textContent="(Offline mode — progress won't be saved online.)"}
   const ok=r.correct,fb=r.ok?r.feedback:c.w;
   if(ok){b.classList.add("right");$("opts").querySelectorAll("button").forEach(x=>x.disabled=true);
-   S.log.push({t:c.t,tries:S.tries});$("fb").className="note good";$("fb").textContent="Safe choice. "+c.w;$("next").hidden=false;$("next").textContent=S.i<4?"Continue":"Reach the assembly point";return}
+   S.log.push({t:c.t,tries:S.tries});$("fb").className="note good";$("fb").textContent="Safe choice. "+c.w;$("next").hidden=false;$("next").textContent=S.i<4?"Continue":"Reach the assembly point";
+   if(S.i===0)$("next").onclick=()=>{$("next").onclick=loadNext;openAparTutorial()};return}
   b.classList.add("bad");b.disabled=true;$("fb").className="note";$("fb").textContent="That is unsafe. "+fb+" Try again.";
   const h=document.createElement("button");h.className="btn alt";h.style.cssText="display:block;margin-top:.6rem";h.textContent="Ask the Helper";h.onclick=()=>{$("chat").classList.add("on");ask("Why is that unsafe? ("+c.t+")")};$("fb").append(h)})}
-$("next").onclick=()=>{if(++S.i<5)load();else finish()};
+$("next").onclick=loadNext;
+function loadNext(){if(++S.i<5)load();else finish()}
+
+/* ===== APAR PASS TUTORIAL (setelah Decision 1 benar) ===== */
+// posisi/ukuran area klik tiap bagian tabung, persen dari gambar apar.png
+const APAR_PARTS={
+ pin:    {left:"63%", top:"9%",  width:"14%", height:"8%"},
+ nozzle: {left:"31%", top:"55%", width:"12%", height:"8%"},
+ handle: {left:"55%", top:"6%",  width:"22%", height:"10%"},
+ hose:   {left:"30%", top:"18%", width:"14%", height:"34%"}};
+const APAR_HINT={pin:"Click the pin at the top (the yellow safety pin)",nozzle:"Click the black nozzle at the end of the hose",handle:"Click the silver handle on top",hose:"Click the black hose on the side"};
+let aparStep=0;
+function openAparTutorial(){aparStep=0;$("aparHint").textContent="";const T=$("aparTut");T.hidden=false;renderAparStep()}
+function renderAparStep(){
+ for(let i=0;i<4;i++){const el=$("aparStep"+i);el.classList.toggle("active",i===aparStep);el.classList.toggle("done",i<aparStep)}
+ $("aparDone").hidden=true;
+ if(aparStep<4){const key=["pin","nozzle","handle","hose"][aparStep],B=$("aparPart"),p=APAR_PARTS[key];
+  B.hidden=false;B.style.cssText="left:"+p.left+";top:"+p.top+";width:"+p.width+";height:"+p.height;
+  $("aparHint").textContent=APAR_HINT[key];
+ }else{$("aparPart").hidden=true;$("aparDone").hidden=false;$("aparHint").textContent="";
+  $("aparStep3").classList.remove("active");$("aparStep3").classList.add("done")}
+}
+$("aparPart").onclick=()=>{ // bagian yang kedip diklik -> langsung lanjut step berikutnya
+ $("aparPart").hidden=true;aparStep++;renderAparStep()};
+$("aparDone").onclick=()=>{$("aparTut").hidden=true};
 async function finish(){const m=Math.round((Date.now()-S.t0)/1000),time=Math.floor(m/60)+"m "+m%60+"s",wrong=S.log.reduce((s,r)=>s+r.tries-1,0);
  S.rec={name:S.name,time,wrong,log:S.log};$("who").textContent=S.name+" · "+time+" · "+wrong+" wrong "+(wrong==1?"answer":"answers");
  $("msg").textContent="Your decisions show you understand basic fire emergency preparedness. Staying calm, identifying hazards and following evacuation procedures are essential.";
@@ -86,21 +135,39 @@ async function finish(){const m=Math.round((Date.now()-S.t0)/1000),time=Math.flo
 $("go").onclick=async()=>{const n=$("nm").value.trim();if(!n){$("nm").focus();$("nm").placeholder="Please enter your name";return}S=fresh();S.name=n;
  const r=await safe(API.register,n);
  if(r&&!r.ok){$("nm").value="";$("nm").focus();$("nm").placeholder=r.error||"Invalid name";return}
- if(r&&r.resumed){S.i=r.currentIndex;S.tries=r.tries}
+ // selalu mulai dari Decision 1 — jangan resume posisi lama biar pemain gak nyasar
  fadeTo("Before you begin… listen carefully, "+n+".",()=>show("intro"))};
 $("nm").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
 $("begin").onclick=()=>{S.log=[];S.loc=-1;S.t0=Date.now();if(S.i===0)S.tries=0;fadeTo("Entering the lab…",()=>{load();show("play")})};
 $("again").onclick=()=>{show("start")};
 async function ask(q){const L=$("log");L.insertAdjacentHTML("beforeend","<p class='me'></p>");L.lastChild.textContent=q;L.insertAdjacentHTML("beforeend","<p></p>");
- L.lastChild.textContent=await safe(API.askHelper,q)||"Helper unavailable. Follow the safe-exit rule: protect people, then leave.";L.scrollTop=L.scrollHeight}
+ L.lastChild.textContent=await safe(API.askHelper,q)||"Helper unavailable right now. Golden rule: stay calm, never pour water on an electrical fire, take the stairs, never re-enter, and gather at the Assembly Point.";L.scrollTop=L.scrollHeight}
 $("cf").onsubmit=e=>{e.preventDefault();const q=$("ci").value.trim();if(q){$("ci").value="";ask(q)}};
 
 /* ===== ROBOT HELPER INTERACTION (bound after DOM ids exist) ===== */
-const HELPER_LINES=["Hi! I am your emergency helper 🤖","Feeling lost? Tap me and ask anything!","Remember: people first, stuff later!","Stay low, stay calm, follow the green signs!"];
-const robotGreet=()=>{const B=$("bubble");
- B.textContent=HELPER_LINES[Math.floor(Math.random()*HELPER_LINES.length)];
+const HELPER_LINES=["Hi! I am your emergency helper 🤖"];
+const robotGreet=(line)=>{const B=$("bubble");
+ B.textContent=line||HELPER_LINES[0];
  B.classList.add("on");clearTimeout(robotGreet.t);
  robotGreet.t=setTimeout(()=>B.classList.remove("on"),2600)};
-$("helper").addEventListener("mouseenter",robotGreet);
-$("helper").addEventListener("click",()=>{robotGreet();$("chat").classList.toggle("on");
- $("aib").setAttribute("aria-expanded",$("chat").classList.contains("on"))});
+$("helper").addEventListener("mouseenter",()=>robotGreet());
+$("helper").addEventListener("click",()=>{
+ robotGreet();
+ // chat panel only opens once the game has started
+ if(S&&S.t0>0){$("chat").classList.toggle("on");
+  $("aib").setAttribute("aria-expanded",$("chat").classList.contains("on"))}});
+
+// bot ngomong sendiri tiap beberapa saat selama game berjalan (idle tips)
+const IDLE_TIPS=[
+ "Do you need help? Click me anytime! 🤖",
+ "Fire can become uncontrollable in just 30 seconds! 🔥",
+ "Smoke inhalation is more deadly than the flames themselves!",
+ "A fire extinguisher lasts only ~10–15 seconds of spraying 🧯",
+ "Most fatal fires start while people are asleep — that's why alarms matter!",
+ "Replace the batteries in smoke alarms once a year 🔋",
+ "Feel a door before opening it — if it's hot, don't open it!"];
+let idleIdx=0;
+setInterval(()=>{
+ if($("play").hidden||!S||!S.t0)return;
+ const tip=IDLE_TIPS[idleIdx++%IDLE_TIPS.length];
+ robotGreet(tip)},25000);

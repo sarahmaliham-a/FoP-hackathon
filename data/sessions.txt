@@ -10,3 +10,9 @@ SESS|dbg21|dbg2|1|0|false|1:1:true:0
 SESS|dbg22|dbg2|0|1|false|1:2:false:0
 SESS|dbg23|dbg2|0|1|false|1:3:false:0
 SESS|54f36b09-3d0b-4500-a86e-ab7d074e6a34|Sarah|1|0|false|1:1:true:0
+SESS|178b6719-0659-47b1-a463-df1404da0e16|Sarah|0|0|false|
+SESS|178b6719-0659-47b1-a463-df1404da0e16|sarah|0|0|false|
+SESS|test-dev|Tester|1|0|false|1:1:true:0
+SESS|c688cad6-1de7-475b-a82c-4d560d7a4e73|Sarah|2|0|false|1:1:true:0,2:1:true:0
+SESS|c688cad6-1de7-475b-a82c-4d560d7a4e73|sarah|1|0|false|1:1:true:0
+SESS|fresh-test|Sarah|0|0|false|

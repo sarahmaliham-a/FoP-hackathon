@@ -2,11 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FSKTM: The Last Exit</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body><main>
 
-<section id="start" class="screen on"><div class="hero"><span class="sign">🏃 EXIT</span>
-<h1 style="margin-top:1rem">FSKTM: The Last Exit</h1><p>An electrical fire starts in the computer lab. Make five safe decisions and reach the assembly point.</p></div>
+<section id="start" class="screen on"><div class="hero"><h1 style="margin-top:1rem">FSKTM: The Last Exit</h1><p>An electrical fire starts in the computer lab. Make five safe decisions and reach the assembly point.</p></div>
 <div class="card"><label for="nm"><b>Your name</b></label><input id="nm" maxlength="30" placeholder="Enter your name" autocomplete="off"><button class="btn" id="go">Start simulation</button></div></section>
 
 <section id="intro" class="screen"><h2>Before you begin</h2><div class="card"><ol class="steps">
@@ -16,7 +15,20 @@
 <li>If you are ever unsure, ask your little helper floating nearby.</li></ol><button class="btn" id="begin">Enter the lab</button></div></section>
 
 <section id="play" class="screen"><ol class="route" id="route"></ol>
-<div class="scene" id="scene"><span class="loc" id="loc"></span><div class="glow"></div><div class="smoke"></div><div class="walk" id="walk"></div><span id="objs" style="display:contents"></span></div>
+<div class="scene" id="scene"><span class="loc" id="loc"></span><div class="glow"></div><div class="smoke"></div><div class="walk" id="walk"></div><span id="objs" style="display:contents"></span>
+ <div class="room" id="room" hidden>
+   <img class="room-bg" src="assets/decision1.png" alt="FSKTM computer lab">
+   <div class="vignette" id="vignette"></div>
+   <div class="fire" id="fire" hidden>🔥<span class="fire-sm">🔥</span><span class="fire-sm2">🔥</span></div>
+   <div class="subtitle" id="subtitle" hidden></div>
+   <button class="hotspot door" data-info="The emergency exit. Before using any extinguisher, make sure this exit path behind you is clear." data-label="Exit door"><small>Exit door</small></button>
+   <button class="hotspot mading" data-info="Evacuation procedure — stay calm, leave belongings, follow the green exit signs, keep low under smoke, gather at the Assembly Point." data-label="Notice board"><small>Notice board</small></button>
+   <button class="hotspot apar" data-info="Extinguisher (APAR) mounted on the wall. Use it only on a small fire, with your exit path behind you clear." data-label="Fire extinguisher (APAR)"><small>APAR</small></button>
+   <button class="hotspot tumbler" data-info="Water conducts electricity. Never pour it on an electrical fire." data-label="Water tumbler"><small>Tumbler</small></button>
+   <button class="hotspot laptop" data-info="Your belongings can be replaced. Never waste time packing them during a fire." data-label="Laptop"><small>Laptop</small></button>
+   <button class="hotspot bag" data-info="Your belongings can be replaced. Never waste time packing them during a fire." data-label="Bag"><small>Bag</small></button>
+   <button class="hotspot phone" data-info="Recording a video wastes escape time. Warn people directly instead of posting it." data-label="Phone"><small>Phone</small></button>
+ </div></div>
 <div class="note" id="inspect" aria-live="polite"></div>
 <div class="card"><span class="sign" id="chn"></span><h3 id="ttl" style="margin-top:.8rem"></h3><p id="sc"></p>
 <div id="opts"></div><div class="note" id="fb" aria-live="polite"></div><button class="btn" id="next" hidden>Continue</button></div></section>
@@ -26,6 +38,29 @@
 <table><thead><tr><th>Decision</th><th>Tries</th></tr></thead><tbody id="rows"></tbody></table>
 <button class="btn" id="again">Play again</button></div></section>
 </main>
+
+<!-- APAR PASS tutorial overlay -->
+<div id="aparTut" class="apar-tut" hidden>
+  <div class="apar-tut-box">
+    <h3>How to use the APAR</h3>
+    <div class="apar-tut-body">
+      <div class="apar-img-wrap">
+        <img src="assets/apar.png" alt="Fire extinguisher">
+        <button class="apar-part" id="aparPart" hidden></button>
+      </div>
+      <div class="apar-steps">
+        <p class="apar-step" id="aparStep0" data-part="pin">1. <b>PULL</b> the pin — break the seal and pull the pin out.</p>
+        <p class="apar-step" id="aparStep1" data-part="nozzle">2. <b>AIM</b> the nozzle at the base of the fire.</p>
+        <p class="apar-step" id="aparStep2" data-part="handle">3. <b>SQUEEZE</b> the handle slowly to release the powder.</p>
+        <p class="apar-step" id="aparStep3" data-part="hose">4. <b>SWEEP</b> the nozzle side to side until the fire is out.</p>
+        <p class="apar-hint" id="aparHint"></p>
+        <div class="apar-actions">
+          <button class="btn" id="aparDone" hidden>Fire is out — continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Floating robot Emergency Helper -->
 <div id="helper" class="helper">
