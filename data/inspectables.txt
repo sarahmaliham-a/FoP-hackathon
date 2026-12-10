@@ -1,5 +1,5 @@
 INSPECTABLE|1|🥤|Water tumbler|Water conducts electricity. Never pour it on an electrical fire.|HAZARD|Pouring water on an electrical fire can electrocute you.
-INSPECTABLE|1|🧯|Extinguisher (APAR)|Mounted on the lab wall. Use it only on a small fire, with your exit behind you clear.|SAFE|-
+INSPECTABLE|1|🧯|Fire extinguisher|Mounted on the lab wall. Use it only on a small fire, with your exit behind you clear.|SAFE|-
 INSPECTABLE|2|🧯|Extinguisher|The gauge is nearly empty. Small extinguishers run out fast.|HAZARD|Fighting a spreading fire with an empty extinguisher wastes escape time.
 INSPECTABLE|2|💨|Smoke|Smoke rises to the ceiling. Stay low and clear of it.|HAZARD|Smoke is toxic; most fire deaths are caused by inhaling it.
 INSPECTABLE|3|👥|Crowd|People are bunching up and pushing towards the exit.|HAZARD|Falls and crushes start when people push or stop in the flow.

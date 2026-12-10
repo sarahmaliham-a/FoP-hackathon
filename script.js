@@ -3,8 +3,8 @@
 const LOCS=["Computer Lab","Faculty Corridor","Lift Lobby","Outside FSKTM"];
 const C=[
 {l:0,loc:"Computer Lab",t:"Electrical short circuit",f:.4,s:.15,
-sc:"You are in a computer lab at FSKTM when a power outlet short-circuits and sparks a small fire. You hold a water tumbler and see a fire extinguisher (APAR) on the wall. What do you do?",
-o:[["🥤","Water tumbler","Water conducts electricity. Never pour it on an electrical fire."],["🧯","Extinguisher (APAR)","Mounted on the lab wall. Use it only on a small fire, with your exit behind you clear."]],
+sc:"You are in a computer lab at FSKTM when a power outlet short-circuits and sparks a small fire. You hold a water tumbler and see a fire extinguisher on the wall. What do you do?",
+o:[["🥤","Water tumbler","Water conducts electricity. Never pour it on an electrical fire."],["🧯","Fire extinguisher","Mounted on the lab wall. Use it only on a small fire, with your exit behind you clear."]],
 a:["Pour water from your tumbler onto the electrical fire.","Alert nearby students, make sure your exit path behind you is clear, and grab the fire extinguisher on the wall.","Take a video with your phone to tell other people there is a fire.","Pack your bag and laptop first before taking any action."],c:1,
 w:"Water conducts electricity and can shock you. Filming or packing wastes time. Warn others and keep your exit clear."},
 {l:0,loc:"Computer Lab",t:"Extinguisher and retreat",f:0,s:0,

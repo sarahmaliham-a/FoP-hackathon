@@ -3,3 +3,4 @@ SESS|c688cad6-1de7-475b-a82c-4d560d7a4e73|Sarah|4|0|false|1:1:true:0,2:1:true:0,
 SESS|diag-d4|D4Test|0|1|false|1:2:false:0
 SESS|resume-diag|ResumeTest|2|0|false|1:1:true:0,2:1:true:0
 SESS|c688cad6-1de7-475b-a82c-4d560d7a4e73|sarah|4|0|false|1:1:true:0,2:1:true:0,3:1:true:0,4:2:true:0
+SESS|ping|Ping|0|0|false|
