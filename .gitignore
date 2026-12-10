@@ -1,2 +1,7 @@
 out/
 data/config.txt
+out/
+data/config.txt
+hs_err_pid*.log
+replay_pid*.log
+*.log

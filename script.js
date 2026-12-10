@@ -61,11 +61,11 @@ const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.togg
  if(id!=="play")$("chat").classList.remove("on");scrollTo(0,0)};
 /* ===== ROOM SCENE (Decision 1 & 4) ===== */
 let roomTimers=[];
-const ROOM_BG={0:"assets/decision1.png",3:"assets/decision4.png"};
+const ROOM_BG={0:"assets/decision1.jpg",3:"assets/decision4.jpg",4:"assets/decision5.jpg"};
 function setupRoom(c){
  roomTimers.forEach(clearTimeout);roomTimers=[];
  const R=$("room");
- if(S.i!==0&&S.i!==3){R.hidden=true;$("vignette").classList.remove("on");$("fire").hidden=true;$("subtitle").hidden=true;
+ if(!ROOM_BG.hasOwnProperty(S.i)){R.hidden=true;$("vignette").classList.remove("on");$("fire").hidden=true;$("subtitle").hidden=true;
   $("scene").hidden=true;$("inspect").hidden=true;return}
  R.hidden=false;$("scene").hidden=false;$("inspect").hidden=false;
  $("roomBg").src=ROOM_BG[S.i];
@@ -91,7 +91,7 @@ function load(){const c=C[S.i];S.tries=0;
   $("objs").innerHTML="";c.o.forEach(o=>{const b=document.createElement("button");b.className="obj";b.innerHTML=o[0]+"<small>"+o[1]+"</small>";b.onclick=()=>{b.classList.add("seen");$("inspect").textContent=o[1]+": "+o[2]};$("objs").append(b)});
   $("opts").innerHTML="";c.a.forEach((t,k)=>{const b=document.createElement("button");b.className="opt";b.textContent="ABCD"[k]+". "+t;b.onclick=()=>pick(k,b);$("opts").append(b)});
   // room berada di atas kartu pertanyaan — gulirkan ke atas agar ilustrasinya terlihat dulu
-  if(S.i===0||S.i===3)$("play").scrollIntoView({behavior:"smooth",block:"start"})};
+  if(S.i===0||S.i===3||S.i===4)$("play").scrollIntoView({behavior:"smooth",block:"start"})};
  if(S.i===0){$("scene").hidden=false;$("inspect").hidden=false;startFireSequence()}
  if(c.l!==S.loc&&S.loc>=0){$("walk").textContent="Heading to "+c.loc+"…";$("walk").classList.add("on");
   setTimeout(()=>{$("walk").classList.remove("on");enter();$("scene").classList.remove("move");void $("scene").offsetWidth;$("scene").classList.add("move")},1000)}else enter();

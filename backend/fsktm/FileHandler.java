@@ -14,7 +14,6 @@ public final class FileHandler {
 
     private FileHandler() {
     }
-
     /** Reads every line of a text file into a plain array of strings. */
     public static String[] readLines(String path) throws DataFileException {
         String[] lines = new String[16];

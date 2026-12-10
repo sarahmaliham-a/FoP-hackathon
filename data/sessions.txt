@@ -1,6 +1,8 @@
 SESS|diag1|DiagTest|1|0|false|1:1:true:0
-SESS|c688cad6-1de7-475b-a82c-4d560d7a4e73|Sarah|4|0|false|1:1:true:0,2:1:true:0,3:2:false:0,3:1:true:1,4:2:true:0
 SESS|diag-d4|D4Test|0|1|false|1:2:false:0
 SESS|resume-diag|ResumeTest|2|0|false|1:1:true:0,2:1:true:0
 SESS|c688cad6-1de7-475b-a82c-4d560d7a4e73|sarah|4|0|false|1:1:true:0,2:1:true:0,3:1:true:0,4:2:true:0
 SESS|ping|Ping|0|0|false|
+SESS|b835fd56-cfb5-4d10-b39c-a34b1d163c29|Demo|1|0|false|1:0:false:0,1:1:true:1
+SESS|59d6f125-533d-441d-bbc5-6ff939db0915|Demo|4|0|false|1:0:false:0,1:1:true:1,2:0:false:0,2:1:true:1,3:0:false:0,3:1:true:1,4:0:false:0,4:1:false:1,4:2:true:2
+SESS|c688cad6-1de7-475b-a82c-4d560d7a4e73|Sarah|0|0|false|

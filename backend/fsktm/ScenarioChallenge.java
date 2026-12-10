@@ -6,12 +6,10 @@ package fsktm;
  * subclassable so new challenge kinds can be added without touching callers.
  */
 public class ScenarioChallenge extends Challenge {
-
     public ScenarioChallenge(int id, String location, String title, String scenario,
                              String[] options, int correctIndex, String wrongExplanation) {
         super(id, location, title, scenario, options, correctIndex, wrongExplanation);
     }
-
     @Override
     public String getFeedback(int choice) {
         if (isCorrect(choice)) {

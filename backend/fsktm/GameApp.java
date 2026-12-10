@@ -23,8 +23,6 @@ import java.nio.file.Path;
 public class GameApp {
 
     private static final int PORT = 8000;
-    /** Data files live in the repo root's data/ folder, regardless of the
-     *  working directory the server is launched from. */
     private static final String DATA_DIR = resolveDataDir();
 
     private static String resolveDataDir() {
